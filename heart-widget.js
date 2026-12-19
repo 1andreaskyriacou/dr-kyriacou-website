@@ -113,6 +113,10 @@
       document.body.appendChild(widget);
     }
     widget.style.overflow = 'hidden';
+    // Start invisible; fade in (same 'ease' as the page's pageIn) once the model is ready.
+    widget.style.opacity = '0';
+    widget.style.transition = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'none' : 'opacity 0.3s ease';
 
     var hCanvas = document.createElement('canvas');
     hCanvas.style.cssText = 'display:block;width:' + W + 'px;height:' + H_3D + 'px;';
@@ -238,6 +242,9 @@
 
       var now = performance.now();
       nextA = now; nextV = now + 120;
+
+      // Model is in the scene: fade the widget in (next frame so the transition runs).
+      requestAnimationFrame(function () { widget.style.opacity = '1'; });
     });
 
     // Render loop
@@ -254,17 +261,7 @@
     }());
   }
 
-  // The widget is decorative, so defer it (and its 12 MB model download) until
-  // after first paint and the page entrance animations (~1.15 s). Start at
-  // 1.2 s, then wait for an idle moment, with a 0.8 s cap (about 2 s overall).
   document.addEventListener('DOMContentLoaded', function () {
-    function start() { requestAnimationFrame(init); }
-    setTimeout(function () {
-      if ('requestIdleCallback' in window) {
-        requestIdleCallback(start, { timeout: 800 });
-      } else {
-        start();
-      }
-    }, 1200);
+    requestAnimationFrame(init);
   });
 }());
