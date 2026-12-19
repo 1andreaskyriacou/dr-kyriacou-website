@@ -471,3 +471,17 @@
       window.addEventListener('scroll', onScroll, { passive: true });
     }());
 
+    // ── Back/forward cache restore ───────────────────────────────────────────
+    // page-transition.js adds .page-exit (opacity 0) to <main> on link click.
+    // When the browser restores the page from bfcache via Back, that class is
+    // still set, so the page comes back blank. Reset it on restore.
+    window.addEventListener('pageshow', function (event) {
+      if (!event.persisted) return;
+      var main = document.querySelector('main');
+      if (main) {
+        main.classList.remove('page-exit');
+        main.style.opacity = '';
+        main.style.transform = '';
+      }
+    });
+
