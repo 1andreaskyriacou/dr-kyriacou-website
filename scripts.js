@@ -497,3 +497,23 @@
       }
     });
 
+    // ── Start at the top on a normal navigation ──────────────────────────────
+    // For a normal link click or typed address (navigation type 'navigate') with
+    // no #hash, make sure the page starts at the very top, and again after load in
+    // case late layout moved it. Not run for 'back_forward' or 'reload', so Back,
+    // Forward and refresh keep the browser's normal scroll restoration. The second
+    // pass is skipped if the visitor has already scrolled on purpose.
+    (function () {
+      var nav = performance.getEntriesByType('navigation')[0];
+      if (!nav || nav.type !== 'navigate' || location.hash) return;
+
+      var userScrolled = false;
+      ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (t) {
+        window.addEventListener(t, function () { userScrolled = true; }, { once: true, passive: true });
+      });
+
+      function toTop() { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); }
+      toTop();
+      window.addEventListener('load', function () { if (!userScrolled) toTop(); });
+    }());
+

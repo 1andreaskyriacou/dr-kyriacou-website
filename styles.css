@@ -24,9 +24,10 @@
       --section-gap: 100px;
     }
 
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; overflow-anchor: none; }
 
     body {
+      overflow-anchor: none;   /* don't let scroll anchoring nudge the page as images/content load */
       background: var(--dark-2);
       color: var(--text);
       font-family: var(--font-sans);
