@@ -480,15 +480,17 @@
     // ── Back/forward cache restore ───────────────────────────────────────────
     // page-transition.js adds .page-exit (opacity 0) to <main> on link click.
     // When the browser restores the page from bfcache via Back, that class is
-    // still set, so the page comes back blank. Hide the whole document (with the
-    // page background so there is no white flash) and reload, so Back/Forward
-    // behave like a normal load. event.persisted is true only on a cache restore;
-    // the reload is a fresh document where it is false, so this cannot loop, and
-    // the fresh document is visible again by default.
+    // still set, so the page comes back blank. Keep the header visible and <main>
+    // hidden (exactly as mid-click on a normal navigation), then reload so
+    // Back/Forward behave like a normal load. event.persisted is true only on a
+    // cache restore; the reload is a fresh document where it is false, so this
+    // cannot loop. The flag tells the <head> script in the reloaded page to
+    // disable smooth scrolling while the browser restores the scroll position.
     window.addEventListener('pageshow', function (event) {
       if (event.persisted) {
-        document.documentElement.style.visibility = 'hidden';
-        document.documentElement.style.background = '#f6f6f8'; // = body background (--dark-2)
+        var main = document.querySelector('main');
+        if (main) main.classList.add('page-exit');
+        try { sessionStorage.setItem('bfReload', '1'); } catch (e) {}
         window.location.reload();
       }
     });
