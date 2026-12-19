@@ -17,6 +17,8 @@
     e.preventDefault();
     var main = document.querySelector('main');
     if (main) main.classList.add('page-exit');
+    var hw = document.getElementById('hw-widget');   // absent on home / patient education
+    if (hw) hw.classList.add('page-exit');
 
     setTimeout(function () {
       window.location.href = href;
