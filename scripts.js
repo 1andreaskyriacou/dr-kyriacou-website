@@ -491,7 +491,7 @@
         var main = document.querySelector('main');
         if (main) main.classList.add('page-exit');
         var hw = document.getElementById('hw-widget');   // absent on home / patient education
-        if (hw) hw.classList.add('page-exit');
+        if (hw) hw.classList.add('page-exit-now');   // instant, no transition
         try { sessionStorage.setItem('bfReload', '1'); } catch (e) {}
         window.location.reload();
       }

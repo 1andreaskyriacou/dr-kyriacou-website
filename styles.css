@@ -1788,11 +1788,16 @@
       transform: scale(0.98);
       transition: opacity 0.15s ease, transform 0.15s ease;
     }
-    /* The corner heart widget (heart-widget.js) fades out with <main>. !important
+    /* The corner heart widget (heart-widget.js) leaves faster than <main>: a quick
+       60ms fade on link clicks, and instant on a Back/Forward reload. !important
        beats the inline opacity/transition the widget sets for its own fade-in. */
     #hw-widget.page-exit {
       opacity: 0 !important;
-      transition: opacity 0.15s ease !important;
+      transition: opacity 0.06s ease-in !important;
+    }
+    #hw-widget.page-exit-now {
+      opacity: 0 !important;
+      transition: none !important;
     }
     @media (prefers-reduced-motion: reduce) {
       main { animation: none; }
