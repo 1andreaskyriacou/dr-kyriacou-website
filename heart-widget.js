@@ -254,7 +254,17 @@
     }());
   }
 
+  // The widget is decorative, so defer it (and its 12 MB model download) until
+  // after first paint and the page entrance animations (~1.15 s). Start at
+  // 1.2 s, then wait for an idle moment, with a 0.8 s cap (about 2 s overall).
   document.addEventListener('DOMContentLoaded', function () {
-    requestAnimationFrame(init);
+    function start() { requestAnimationFrame(init); }
+    setTimeout(function () {
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(start, { timeout: 800 });
+      } else {
+        start();
+      }
+    }, 1200);
   });
 }());
