@@ -480,30 +480,16 @@
     // ── Back/forward cache restore ───────────────────────────────────────────
     // page-transition.js adds .page-exit (opacity 0) to <main> on link click.
     // When the browser restores the page from bfcache via Back, that class is
-    // still set, so the page comes back blank. Clear it and play one fade-in on
-    // <main> only (.page-restore in styles.css). Everything else (hero, reveals,
-    // counters, canvases) stays exactly as restored: no reload, no second render.
+    // still set, so the page comes back blank. Hide the whole document (with the
+    // page background so there is no white flash) and reload, so Back/Forward
+    // behave like a normal load. event.persisted is true only on a cache restore;
+    // the reload is a fresh document where it is false, so this cannot loop, and
+    // the fresh document is visible again by default.
     window.addEventListener('pageshow', function (event) {
-      if (!event.persisted) return;
-      var main = document.querySelector('main');
-      if (!main) return;
-
-      main.classList.remove('page-exit', 'page-restore');
-      main.style.opacity = '';
-      main.style.transform = '';
-      main.style.animation = '';
-
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-      main.addEventListener('animationend', function done(e) {
-        if (e.target !== main) return;          // ignore descendants' animations
-        main.removeEventListener('animationend', done);
-        // Hold pageIn's end state (as on a normal load) so removing the class
-        // neither restarts pageIn nor drops main's transform.
-        main.style.animation = 'none';
-        main.style.transform = 'scale(1)';
-        main.classList.remove('page-restore');
-      });
-      main.classList.add('page-restore');
+      if (event.persisted) {
+        document.documentElement.style.visibility = 'hidden';
+        document.documentElement.style.background = '#f6f6f8'; // = body background (--dark-2)
+        window.location.reload();
+      }
     });
 
