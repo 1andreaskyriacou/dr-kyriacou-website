@@ -474,10 +474,30 @@
     // ── Back/forward cache restore ───────────────────────────────────────────
     // page-transition.js adds .page-exit (opacity 0) to <main> on link click.
     // When the browser restores the page from bfcache via Back, that class is
-    // still set, so the page comes back blank. Reload so Back behaves like a
-    // normal load. event.persisted is true only when the page is restored from
-    // bfcache; the reload is a fresh load (persisted false), so it cannot loop.
+    // still set, so the page comes back blank. Clear it and play one fade-in on
+    // <main> only (.page-restore in styles.css). Everything else (hero, reveals,
+    // counters, canvases) stays exactly as restored: no reload, no second render.
     window.addEventListener('pageshow', function (event) {
-      if (event.persisted) { window.location.reload(); }
+      if (!event.persisted) return;
+      var main = document.querySelector('main');
+      if (!main) return;
+
+      main.classList.remove('page-exit', 'page-restore');
+      main.style.opacity = '';
+      main.style.transform = '';
+      main.style.animation = '';
+
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      main.addEventListener('animationend', function done(e) {
+        if (e.target !== main) return;          // ignore descendants' animations
+        main.removeEventListener('animationend', done);
+        // Hold pageIn's end state (as on a normal load) so removing the class
+        // neither restarts pageIn nor drops main's transform.
+        main.style.animation = 'none';
+        main.style.transform = 'scale(1)';
+        main.classList.remove('page-restore');
+      });
+      main.classList.add('page-restore');
     });
 
