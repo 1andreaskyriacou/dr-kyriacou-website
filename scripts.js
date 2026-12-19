@@ -474,71 +474,10 @@
     // ── Back/forward cache restore ───────────────────────────────────────────
     // page-transition.js adds .page-exit (opacity 0) to <main> on link click.
     // When the browser restores the page from bfcache via Back, that class is
-    // still set, so the page comes back blank. Reset it on restore, then replay
-    // the same entrance sequence a normal page load gets (pageIn fade, hero
-    // text stagger, scroll-reveal, stat counters) using the existing CSS.
+    // still set, so the page comes back blank. Reload so Back behaves like a
+    // normal load. event.persisted is true only when the page is restored from
+    // bfcache; the reload is a fresh load (persisted false), so it cannot loop.
     window.addEventListener('pageshow', function (event) {
-      if (!event.persisted) return;
-
-      // Restart a CSS animation defined in the stylesheet.
-      function restartAnimation(el) {
-        el.style.animation = 'none';
-        void el.offsetWidth; // force reflow
-        el.style.animation = '';
-      }
-
-      var main = document.querySelector('main');
-      if (main) {
-        main.classList.remove('page-exit');
-        main.style.opacity = '';
-        main.style.transform = '';
-        restartAnimation(main);                     // pageIn 0.2s ease
-      }
-
-      // Hero text stagger (heroFadeUp 0.65s, per-item delays from CSS)
-      document.querySelectorAll('.hero-animate').forEach(restartAnimation);
-
-      // Scroll-reveal: hide again, then reveal in-view items as on first load.
-      // Same threshold as scroll-reveal.js; transition delays are already inline.
-      var reveals = document.querySelectorAll('.reveal.revealed');
-      reveals.forEach(function (el) { el.classList.remove('revealed'); });
-      void document.body.offsetWidth;               // commit hidden state first
-      if ('IntersectionObserver' in window) {
-        var rio = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('revealed');
-              rio.unobserve(entry.target);
-            }
-          });
-        }, { threshold: 0.1 });
-        reveals.forEach(function (el) { rio.observe(el); });
-      } else {
-        reveals.forEach(function (el) { el.classList.add('revealed'); });
-      }
-
-      // Stat counters: back to 0, count up again when 40% visible (1400ms, cubic ease-out)
-      var nums = document.querySelectorAll('.stat-number[data-target]');
-      if (nums.length && 'IntersectionObserver' in window) {
-        nums.forEach(function (el) { el.textContent = '0'; });
-        var cio = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (!entry.isIntersecting) return;
-            var el = entry.target;
-            var target = parseInt(el.getAttribute('data-target'), 10);
-            var suffix = el.getAttribute('data-suffix') || '';
-            var start = null;
-            function step(ts) {
-              if (!start) start = ts;
-              var progress = Math.min((ts - start) / 1400, 1);
-              el.textContent = Math.round((1 - Math.pow(1 - progress, 3)) * target) + suffix;
-              if (progress < 1) requestAnimationFrame(step);
-            }
-            requestAnimationFrame(step);
-            cio.unobserve(el);
-          });
-        }, { threshold: 0.4 });
-        nums.forEach(function (el) { cio.observe(el); });
-      }
+      if (event.persisted) { window.location.reload(); }
     });
 
