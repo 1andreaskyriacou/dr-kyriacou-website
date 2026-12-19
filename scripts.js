@@ -471,6 +471,12 @@
       window.addEventListener('scroll', onScroll, { passive: true });
     }());
 
+    // An (empty) unload handler makes the page ineligible for the back/forward
+    // cache in most browsers, so Back/Forward do a normal fresh load and the
+    // entrance animation matches clicking a link. Used together with
+    // Cache-Control: no-store on HTML in vercel.json.
+    window.addEventListener('unload', function () {});
+
     // ── Back/forward cache restore ───────────────────────────────────────────
     // page-transition.js adds .page-exit (opacity 0) to <main> on link click.
     // When the browser restores the page from bfcache via Back, that class is
